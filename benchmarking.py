@@ -1,47 +1,82 @@
-# benchmarking.py
-# Orquestador de análisis de texto y recolección de métricas de rendimiento
+# ============================================================================
+# MÓDULO DE BENCHMARKING Y COMPARACIÓN ALGORÍTMICA (KMP vs BOYER-MOORE)
+# ============================================================================
 
 import time
-from kmp import buscar_kmp
-from boyer_moore import buscar_boyer_moore
+from data_manager import cargar_patrones, normalizar_texto
+from kmp import KMP
+from boyer_moore import BoyerMoore
 
 
-def ejecutar_benchmark(texto, patron):
-    # Forzar normalización minúscula para un matching robusto
-    texto_norm = texto.lower()
-    patron_norm = patron.lower()
+def medir_tiempo_microsegundos(metodo_busqueda, texto, patron):
+    """
+    Ejecuta un método de búsqueda de clase y mide su tiempo en microsegundos (µs).
+    """
+    inicio = time.perf_counter()
+    coincidencias = metodo_busqueda(texto, patron)
+    fin = time.perf_counter()
 
-    # 1. Medición exacta de KMP
-    t0 = time.perf_counter()
-    detectado_kmp = buscar_kmp(texto_norm, patron_norm)
-    t1 = time.perf_counter()
-    tiempo_kmp_us = (t1 - t0) * 1_000_000
+    tiempo_us = (fin - inicio) * 1_000_000
+    return coincidencias, round(tiempo_us, 2)
 
-    # 2. Medición exacta de Boyer-Moore
-    t0 = time.perf_counter()
-    detectado_bm = buscar_boyer_moore(texto_norm, patron_norm)
-    t1 = time.perf_counter()
-    tiempo_bm_us = (t1 - t0) * 1_000_000
 
-    detectado = detectado_kmp or detectado_bm
-    ganador = "Boyer-Moore" if tiempo_bm_us < tiempo_kmp_us else "KMP"
-    patron_detectado = patron
+def ejecutar_benchmark(texto_normalizado):
+    """
+    Ejecuta la evaluación comparativa invocando a las clases KMP y BoyerMoore.
+    """
+    patrones_db = cargar_patrones()
 
-    # Mapeo de respaldo defensivo si el estudiante usa variaciones semánticas comunes
-    palabras_clave = ["retirarme", "no puedo dormir", "ayuda", "estres", "abrumado", "perder"]
-    if not detectado:
-        for palabra in palabras_clave:
-            if palabra in texto_norm:
-                detectado = True
-                patron_detectado = palabra
-                break
+    detectado = False
+    patron_encontrado = ""
+    categoria = "Sin Alerta"
+    alerta = "Bajo"
+    sugerencia = "Sin acción requerida."
+
+    tiempo_total_kmp = 0.0
+    tiempo_total_bm = 0.0
+
+    posiciones_hit = []
+
+    for item in patrones_db:
+        patron_raw = item.get("patron", "")
+        patron_norm = normalizar_texto(patron_raw)
+
+        if not patron_norm:
+            continue
+
+        # 1. Búsqueda con la Clase KMP
+        res_kmp, t_kmp = medir_tiempo_microsegundos(KMP.buscar, texto_normalizado, patron_norm)
+        tiempo_total_kmp += t_kmp
+
+        # 2. Búsqueda con la Clase BoyerMoore
+        res_bm, t_bm = medir_tiempo_microsegundos(BoyerMoore.buscar, texto_normalizado, patron_norm)
+        tiempo_total_bm += t_bm
+
+        if (res_kmp or res_bm) and not detectado:
+            detectado = True
+            patron_encontrado = patron_raw
+            categoria = item.get("categoria", "Riesgo Generico")
+            alerta = item.get("nivel_alerta", "Medio")
+            sugerencia = item.get("sugerencia", "Derivar a tutoría académica.")
+            posiciones_hit = res_kmp if res_kmp else res_bm
+
+    if tiempo_total_kmp < tiempo_total_bm:
+        ganador = "KMP"
+    elif tiempo_total_bm < tiempo_total_kmp:
+        ganador = "Boyer-Moore"
+    else:
+        ganador = "Empate"
 
     return {
-        "resultado": {"detectado": detectado},
-        "patron": patron_detectado,
+        "detectado": detectado,
+        "patron": patron_encontrado if detectado else "Ninguno",
+        "categoria": categoria,
+        "alerta": alerta,
+        "sugerencia": sugerencia,
+        "posiciones": posiciones_hit,
+        "ganador": ganador,
         "tiempos": {
-            "kmp_us": round(tiempo_kmp_us, 2),
-            "boyer_moore_us": round(tiempo_bm_us, 2)
-        },
-        "ganador": ganador
+            "kmp_us": round(tiempo_total_kmp, 2),
+            "boyer_moore_us": round(tiempo_total_bm, 2)
+        }
     }

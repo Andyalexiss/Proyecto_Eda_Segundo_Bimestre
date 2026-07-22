@@ -1,115 +1,98 @@
-# data_manager.py
-# Módulo de Datos: persistencia de patrones (CRUD sobre patrones.csv) y
-# funciones de limpieza/normalización de texto.
-# Esta es mi parte (Edison), según la matriz de responsabilidades del proyecto.
+# ============================================================================
+# MÓDULO DE PROCESAMIENTO Y GESTIÓN DE DATOS (DATA MANAGER)
+# ============================================================================
 
 import csv
 import os
 import unicodedata
-
-RUTA_PATRONES_DEFECTO = "patrones.csv"
-CAMPOS = ["patron", "categoria", "nivel_alerta", "sugerencia"]
-
-
-# ------------------------------------------------------------------
-# NORMALIZACIÓN DE TEXTO
-# ------------------------------------------------------------------
 def normalizar_texto(texto):
     """
-    Limpio el texto antes de buscar patrones: paso a minúsculas, quito tildes,
-    quito signos de puntuación y colapso espacios repetidos. Esto es justo lo
-    que recomienda la guía del proyecto para mejorar el matching exacto.
+    Normaliza una cadena: convierte a minúsculas y elimina tildes/diacríticos.
     """
-    if texto is None:
+    if not texto:
         return ""
-
-    texto = texto.lower().strip()
-
-    # separo cada letra de su tilde (NFD) y descarto los acentos (categoría "Mn")
-    texto = unicodedata.normalize("NFD", texto)
-    texto = "".join(c for c in texto if unicodedata.category(c) != "Mn")
-
-    # me quedo solo con letras, números y espacios (fuera comas, puntos, signos, etc.)
-    texto = "".join(c for c in texto if c.isalnum() or c.isspace())
-
-    # colapso espacios duplicados en uno solo
-    texto = " ".join(texto.split())
-
-    return texto
+    texto = texto.lower()
+    # Elimina caracteres con tilde conservando la letra base
+    texto = ''.join(
+        c for c in unicodedata.normalize('NFD', texto)
+        if unicodedata.category(c) != 'Mn'
+    )
+    return texto.strip()
 
 
-# ------------------------------------------------------------------
-# CRUD DE PATRONES (patrones.csv)
-# ------------------------------------------------------------------
-def cargar_patrones(ruta=RUTA_PATRONES_DEFECTO):
+def cargar_patrones(ruta_archivo="patrones.csv"):
     """
-    Leo los patrones desde el CSV y los devuelvo como una lista de diccionarios.
-    Si el archivo no existe o está vacío, no truena el programa: devuelvo lista vacía.
+    Carga la lista de patrones como diccionarios con metadatos
+    (patron, categoria, nivel_alerta, sugerencia).
     """
     patrones = []
+    if not os.path.exists(ruta_archivo):
+        return patrones
 
-    if not os.path.exists(ruta):
-        return patrones  # archivo inexistente: lo manejo devolviendo lista vacía
+    ext = os.path.splitext(ruta_archivo)[1].lower()
 
     try:
-        with open(ruta, newline="", encoding="utf-8") as archivo:
-            lector = csv.DictReader(archivo)
-            for fila in lector:
-                patrones.append(fila)
-    except (csv.Error, UnicodeDecodeError):
-        return []  # archivo corrupto o con formato incorrecto: no rompo la ejecución
+        with open(ruta_archivo, mode='r', encoding='utf-8', errors='ignore') as f:
+            if ext == '.csv':
+                lector = csv.DictReader(f)
+                # Si el CSV tiene la cabecera adecuada con "patron"
+                if lector.fieldnames and "patron" in lector.fieldnames:
+                    for fila in lector:
+                        patron_val = fila.get("patron", "").strip()
+                        if patron_val and not patron_val.startswith("#"):
+                            patrones.append({
+                                "patron": patron_val,
+                                "categoria": fila.get("categoria", "Riesgo Académico").strip(),
+                                "nivel_alerta": fila.get("nivel_alerta", "Medio").strip(),
+                                "sugerencia": fila.get("sugerencia", "Derivar a tutoría.").strip()
+                            })
+                else:
+                    # Respaldo si el CSV no tiene nombres de columna en la cabecera
+                    f.seek(0)
+                    lector_raw = csv.reader(f)
+                    for fila in lector_raw:
+                        if fila and not fila[0].startswith("#"):
+                            patrones.append({
+                                "patron": fila[0].strip(),
+                                "categoria": fila[1].strip() if len(fila) > 1 else "Riesgo Académico",
+                                "nivel_alerta": fila[2].strip() if len(fila) > 2 else "Medio",
+                                "sugerencia": fila[3].strip() if len(fila) > 3 else "Derivar a tutoría."
+                            })
+            else:
+                # Para archivos de texto (.txt) simple (un patrón por línea)
+                for linea in f:
+                    linea_limpia = linea.strip()
+                    if linea_limpia and not linea_limpia.startswith("#"):
+                        patrones.append({
+                            "patron": linea_limpia,
+                            "categoria": "Riesgo Académico",
+                            "nivel_alerta": "Medio",
+                            "sugerencia": "Derivar a tutoría."
+                        })
+    except Exception as e:
+        print(f"Error al cargar patrones desde {ruta_archivo}: {e}")
 
     return patrones
 
 
-def guardar_patrones(patrones, ruta=RUTA_PATRONES_DEFECTO):
-    """Reescribo el archivo CSV completo con la lista de patrones actual."""
-    with open(ruta, "w", newline="", encoding="utf-8") as archivo:
-        escritor = csv.DictWriter(archivo, fieldnames=CAMPOS)
-        escritor.writeheader()
-        for patron in patrones:
-            escritor.writerow(patron)
-
-
-def agregar_patron(patron, categoria, nivel_alerta, sugerencia, ruta=RUTA_PATRONES_DEFECTO):
-    """Agrego un patrón nuevo (ya normalizado) a la lista y lo guardo en el CSV."""
-    patrones = cargar_patrones(ruta)
-    patrones.append({
-        "patron": normalizar_texto(patron),
-        "categoria": categoria,
-        "nivel_alerta": nivel_alerta,
-        "sugerencia": sugerencia
-    })
-    guardar_patrones(patrones, ruta)
-    return patrones
-
-
-def eliminar_patron(patron, ruta=RUTA_PATRONES_DEFECTO):
-    """Elimino del CSV todas las filas cuyo patrón coincida (comparación normalizada)."""
-    patron_norm = normalizar_texto(patron)
-    patrones = cargar_patrones(ruta)
-    patrones_filtrados = [p for p in patrones if p.get("patron") != patron_norm]
-    guardar_patrones(patrones_filtrados, ruta)
-    return patrones_filtrados
-
-
-def modificar_categoria(patron, nueva_categoria, ruta=RUTA_PATRONES_DEFECTO):
-    """Actualizo la categoría de un patrón que ya existe en el CSV."""
-    patron_norm = normalizar_texto(patron)
-    patrones = cargar_patrones(ruta)
-    for p in patrones:
-        if p.get("patron") == patron_norm:
-            p["categoria"] = nueva_categoria
-    guardar_patrones(patrones, ruta)
-    return patrones
-
-
-def modificar_nivel_alerta(patron, nuevo_nivel, ruta=RUTA_PATRONES_DEFECTO):
-    """Actualizo el nivel de alerta de un patrón que ya existe en el CSV."""
-    patron_norm = normalizar_texto(patron)
-    patrones = cargar_patrones(ruta)
-    for p in patrones:
-        if p.get("patron") == patron_norm:
-            p["nivel_alerta"] = nuevo_nivel
-    guardar_patrones(patrones, ruta)
-    return patrones
+def guardar_patrones(patrones, ruta_archivo="patrones.csv"):
+    """
+    Guarda la lista de diccionarios de patrones en el archivo CSV.
+    Permite que los cambios realizados en el Dashboard del Coordinador se persistan.
+    """
+    campos = ["patron", "categoria", "nivel_alerta", "sugerencia"]
+    try:
+        with open(ruta_archivo, mode='w', encoding='utf-8', newline='') as f:
+            escritor = csv.DictWriter(f, fieldnames=campos)
+            escritor.writeheader()
+            for p in patrones:
+                escritor.writerow({
+                    "patron": p.get("patron", ""),
+                    "categoria": p.get("categoria", "Riesgo Académico"),
+                    "nivel_alerta": p.get("nivel_alerta", "Medio"),
+                    "sugerencia": p.get("sugerencia", "Derivar a tutoría.")
+                })
+        return True
+    except Exception as e:
+        print(f"Error al guardar patrones en {ruta_archivo}: {e}")
+        return False
