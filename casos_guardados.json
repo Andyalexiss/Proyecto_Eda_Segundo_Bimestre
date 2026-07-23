@@ -1,0 +1,29 @@
+[
+  {
+    "codigo": "EPN-4817",
+    "estudiante": "García Morales, A.",
+    "mensaje": "Me siento muy abrumado, la carga de algoritmos es inmensa y me da miedo perder el semestre",
+    "patron": "abrumado",
+    "categoria": "Riesgo Académico",
+    "alerta": "Alto",
+    "estado": "Atendido",
+    "kmp_us": 145.2,
+    "boyer_moore_us": 42.1,
+    "id": "EPN-4817",
+    "accion_tomada": "Protocolo de Acompañamiento Integral EPN",
+    "gestionado_por": "Fernanda Vásquez",
+    "notas_gestion": "Citación presencial enviada para evaluación integral psicopedagógica."
+  },
+  {
+    "codigo": "EPN-9921",
+    "estudiante": "Pérez Gómez, J.",
+    "mensaje": "No puedo dormir bien y tengo ataques de ansiedad por los proyectos finales",
+    "patron": "ansiedad",
+    "categoria": "Salud Mental",
+    "alerta": "Medio",
+    "estado": "En Revisión",
+    "kmp_us": 132.8,
+    "boyer_moore_us": 38.4,
+    "id": "EPN-9921"
+  }
+]

@@ -3,22 +3,30 @@
 # ============================================================================
 
 import tkinter as tk
-from config import FONDO, TITULO_SISTEMA, VENTANA_ANCHO, VENTANA_ALTO, VENTANA_MIN_ANCHO, VENTANA_MIN_ALTO
+from config import (
+    FONDO, TITULO_SISTEMA,
+    VENTANA_ANCHO, VENTANA_ALTO,
+    VENTANA_MIN_ANCHO, VENTANA_MIN_ALTO
+)
 
 # Importación de las pantallas y clases del sistema
 from pantalla_login import PantallaLogin
 from panel_estudiante import PanelEstudiante
 from dashboard_coordinador import DashboardCoordinador
 from usuario import Usuario
-from data_manager import cargar_patrones, guardar_patrones
+from data_manager import cargar_patrones
 from benchmarking import ejecutar_benchmark
 
 
+# ============================================================================
+# CLASE PRINCIPAL DEL SISTEMA
+# ============================================================================
 class AppBienestarEPN(tk.Tk):
     """
     Controlador central de la aplicación. Administra la ventana raíz (tk.Tk),
     la sesión del usuario actual, el estado global de alertas y la navegación de vistas.
     """
+
     def __init__(self):
         super().__init__()
 
@@ -37,7 +45,7 @@ class AppBienestarEPN(tk.Tk):
         self.base_usuarios = {
             "fernanda.vasquez@epn.edu.ec": Usuario(
                 username="fernanda.vasquez@epn.edu.ec",
-                password="admin123", # Se hashea automáticamente con SHA-256
+                password="admin123",  # Se hashea automáticamente con SHA-256
                 nombre_completo="Fernanda Vásquez",
                 rol="Coordinador de Bienestar"
             ),
@@ -118,7 +126,7 @@ class AppBienestarEPN(tk.Tk):
         Procesa un mensaje enviado por el estudiante, ejecuta el benchmark algorítmico
         (KMP vs Boyer-Moore) y registra la alerta en el sistema del coordinador.
         """
-        # Ejecutar benchmarking y búsqueda con KMP / Boyer-Moore definidos en tu proyecto
+        # Ejecutar benchmarking y búsqueda con KMP / Boyer-Moore
         resultado_bench = ejecutar_benchmark(mensaje)
 
         # Determinar categoría final (prioriza la seleccionada por el estudiante si existe)
@@ -142,7 +150,7 @@ class AppBienestarEPN(tk.Tk):
         # Agregar a la lista global de alertas
         self.datos_alertas.append(nuevo_caso)
 
-        # Retorna el diccionario completo con analítica y tiempos para mostrar el resumen al estudiante
+        # Retorna el diccionario completo con analítica y tiempos
         return {
             "codigo": nuevo_caso["codigo"],
             "detectado": resultado_bench.get("detectado", False),
