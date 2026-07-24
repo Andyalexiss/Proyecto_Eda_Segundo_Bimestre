@@ -44,6 +44,7 @@ def cargar_patrones(ruta_archivo="patrones.csv"):
                                 "patron": patron_val,
                                 "categoria": fila.get("categoria", "Riesgo Académico").strip(),
                                 "nivel_alerta": fila.get("nivel_alerta", "Medio").strip(),
+                                "alerta": fila.get("nivel_alerta", "Medio").strip(),
                                 "sugerencia": fila.get("sugerencia", "Derivar a tutoría.").strip()
                             })
                 else:
@@ -56,6 +57,7 @@ def cargar_patrones(ruta_archivo="patrones.csv"):
                                 "patron": fila[0].strip(),
                                 "categoria": fila[1].strip() if len(fila) > 1 else "Riesgo Académico",
                                 "nivel_alerta": fila[2].strip() if len(fila) > 2 else "Medio",
+                                "alerta": fila[2].strip() if len(fila) > 2 else "Medio",
                                 "sugerencia": fila[3].strip() if len(fila) > 3 else "Derivar a tutoría."
                             })
             else:
@@ -67,6 +69,7 @@ def cargar_patrones(ruta_archivo="patrones.csv"):
                             "patron": linea_limpia,
                             "categoria": "Riesgo Académico",
                             "nivel_alerta": "Medio",
+                            "alerta": "Medio",
                             "sugerencia": "Derivar a tutoría."
                         })
     except Exception as e:
@@ -89,7 +92,7 @@ def guardar_patrones(patrones, ruta_archivo="patrones.csv"):
                 escritor.writerow({
                     "patron": p.get("patron", ""),
                     "categoria": p.get("categoria", "Riesgo Académico"),
-                    "nivel_alerta": p.get("nivel_alerta", "Medio"),
+                    "nivel_alerta": p.get("nivel_alerta") or p.get("alerta") or "Medio",
                     "sugerencia": p.get("sugerencia", "Derivar a tutoría.")
                 })
         return True

@@ -1,25 +1,22 @@
 patron,categoria,nivel_alerta,sugerencia
-estoy reprobando,Riesgo académico,Alto,Derivar a tutor académico
-no entiendo la materia,Riesgo académico,Medio,Recomendar tutoría de la materia
-voy a perder el semestre,Riesgo académico,Alto,Derivar a tutor académico y bienestar estudiantil
-voy a retirarme,Intención de abandono,Alto,Derivar a consejería estudiantil de forma prioritaria
-quiero abandonar la carrera,Intención de abandono,Alto,Derivar a consejería estudiantil de forma prioritaria
-ya no quiero seguir,Intención de abandono,Alto,Contactar de forma urgente a bienestar estudiantil
-ya no tengo motivacion,Desmotivación,Medio,Recomendar taller de motivación académica
-no me siento capaz,Desmotivación,Medio,Agendar acompañamiento con tutor académico
-no puedo mas con la carrera,Desmotivación,Alto,Derivar a bienestar estudiantil
-necesito tutoria,Solicitud de ayuda,Medio,Agendar tutoría académica
-necesito ayuda,Solicitud de ayuda,Medio,Agendar tutoría académica prioritaria
-no se a quien acudir,Solicitud de ayuda,Medio,Contactar a la unidad de bienestar estudiantil
-estoy muy estresado,Estrés académico,Medio,Recomendar talleres de manejo del estrés
-tengo demasiadas tareas,Estrés académico,Medio,Recomendar talleres de manejo del tiempo
-no puedo dormir por estudiar,Estrés académico,Medio,Recomendar talleres de manejo del tiempo
-me cuesta adaptarme,Problemas de adaptación,Medio,Recomendar programa de acompañamiento estudiantil
-no conozco a nadie,Problemas de adaptación,Medio,Recomendar actividades de integración
-me siento solo en la universidad,Problemas de adaptación,Medio,Derivar a bienestar estudiantil
-no tengo internet,Brecha digital,Alto,Reportar a bienestar estudiantil para gestión de recursos
-no tengo computadora,Brecha digital,Alto,Reportar a bienestar estudiantil para gestión de recursos
-no puedo conectarme a clases,Brecha digital,Medio,Reportar a soporte técnico y bienestar estudiantil
-me siento excluido,Convivencia o inclusión,Alto,Derivar a bienestar estudiantil
-nadie me incluye,Convivencia o inclusión,Alto,Derivar a bienestar estudiantil
-tuve problemas con mi grupo,Convivencia o inclusión,Medio,Recomendar mediación con el docente
+estoy reprobando,Riesgo Académico,Alto,Derivar a tutoría académica urgente.
+no entiendo la materia,Riesgo Académico,Medio,Recomendar grupo de estudio y tutoría.
+voy a perder el semestre,Riesgo Académico,Alto,Agendar cita con coordinador de carrera.
+voy a retirarme,Intención de Abandono,Alto,Canalizar con la unidad de retención estudiantil.
+quiero abandonar la carrera,Intención de Abandono,Alto,Entrevista prioritaria con bienestar estudiantil.
+ya no quiero seguir,Intención de Abandono,Alto,Acompañamiento psicopedagógico inmediato.
+ya no tengo motivación,Desmotivación,Medio,Sesión de orientación vocacional.
+no me siento capaz,Desmotivación,Medio,Apoyo en técnicas de estudio.
+no puedo más con la carrera,Desmotivación,Alto,Evaluación de carga académica.
+necesito tutoría,Solicitud de Ayuda,Medio,Asignar tutor docente.
+necesito ayuda,Solicitud de Ayuda,Medio,Contactar al estudiante por correo institucional.
+no sé a quién acudir,Solicitud de Ayuda,Medio,Enviar guía de servicios universitarios.
+estoy muy estresado,Estrés Académico,Medio,Taller de manejo del estrés.
+tengo demasiadas tareas,Estrés Académico,Bajo,Sugerir herramientas de gestión del tiempo.
+no puedo dormir por estudiar,Estrés Académico,Alto,Derivar al centro de salud y bienestar.
+me cuesta adaptarme,Problemas de Adaptación,Medio,Invitar a actividades de integración.
+me siento solo en la universidad,Problemas de Adaptación,Medio,Incluir en grupos de pares tutores.
+no tengo internet,Brecha Digital,Alto,Gestionar préstamo de conectividad.
+no tengo computadora,Brecha Digital,Alto,Dar acceso a laboratorios institucionales.
+me siento excluido,Convivencia e Inclusión,Alto,Intervención en el ambiente de aula.
+presionado,Desmotivación,Medio,Derivar a tutoría.

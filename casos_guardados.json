@@ -1,29 +1,427 @@
 [
   {
-    "codigo": "EPN-4817",
-    "estudiante": "García Morales, A.",
-    "mensaje": "Me siento muy abrumado, la carga de algoritmos es inmensa y me da miedo perder el semestre",
-    "patron": "abrumado",
-    "categoria": "Riesgo Académico",
-    "alerta": "Alto",
-    "estado": "Atendido",
-    "kmp_us": 145.2,
-    "boyer_moore_us": 42.1,
-    "id": "EPN-4817",
-    "accion_tomada": "Protocolo de Acompañamiento Integral EPN",
-    "gestionado_por": "Fernanda Vásquez",
-    "notas_gestion": "Citación presencial enviada para evaluación integral psicopedagógica."
+    "id": "EPN-2026-9949",
+    "codigo": "EPN-2026-9949",
+    "estudiante": "Anónimo-9949",
+    "mensaje": "patron,categoria,nivel_alerta,sugerencia",
+    "patron": "",
+    "categoria": "Sin clasificar",
+    "alerta": "Bajo",
+    "nivel": "Bajo",
+    "sugerencia": "Revisión manual del mensaje.",
+    "posiciones": [],
+    "categoria_declarada": "",
+    "estado": "Pendiente",
+    "kmp_us": 131.7,
+    "boyer_moore_us": 52.4,
+    "fecha": "2026-07-23 21:56"
   },
   {
-    "codigo": "EPN-9921",
-    "estudiante": "Pérez Gómez, J.",
-    "mensaje": "No puedo dormir bien y tengo ataques de ansiedad por los proyectos finales",
-    "patron": "ansiedad",
-    "categoria": "Salud Mental",
-    "alerta": "Medio",
+    "id": "EPN-2026-9950",
+    "codigo": "EPN-2026-9950",
+    "estudiante": "Anónimo-9950",
+    "mensaje": "estoy reprobando,Riesgo Académico,Alto,Derivar a tutoría académica urgente.",
+    "patron": "estoy reprobando",
+    "categoria": "Riesgo Académico",
+    "alerta": "Alto",
+    "nivel": "Alto",
+    "sugerencia": "Derivar a tutoría académica urgente.",
+    "posiciones": [
+      0
+    ],
+    "categoria_declarada": "",
     "estado": "En Revisión",
-    "kmp_us": 132.8,
-    "boyer_moore_us": 38.4,
-    "id": "EPN-9921"
+    "kmp_us": 195.9,
+    "boyer_moore_us": 58.9,
+    "fecha": "2026-07-23 21:56",
+    "tutor_asignado": "Ing. Andrés Pérez",
+    "notas_tutor": "Esta persona esta reprobando",
+    "derivaciones": []
+  },
+  {
+    "id": "EPN-2026-9951",
+    "codigo": "EPN-2026-9951",
+    "estudiante": "Anónimo-9951",
+    "mensaje": "no entiendo la materia,Riesgo Académico,Medio,Recomendar grupo de estudio y tutoría.",
+    "patron": "no entiendo la materia",
+    "categoria": "Riesgo Académico",
+    "alerta": "Medio",
+    "nivel": "Medio",
+    "sugerencia": "Recomendar grupo de estudio y tutoría.",
+    "posiciones": [
+      0
+    ],
+    "categoria_declarada": "",
+    "estado": "Pendiente",
+    "kmp_us": 216.7,
+    "boyer_moore_us": 61.7,
+    "fecha": "2026-07-23 21:56"
+  },
+  {
+    "id": "EPN-2026-9952",
+    "codigo": "EPN-2026-9952",
+    "estudiante": "Anónimo-9952",
+    "mensaje": "voy a perder el semestre,Riesgo Académico,Alto,Agendar cita con coordinador de carrera.",
+    "patron": "voy a perder el semestre",
+    "categoria": "Riesgo Académico",
+    "alerta": "Alto",
+    "nivel": "Alto",
+    "sugerencia": "Agendar cita con coordinador de carrera.",
+    "posiciones": [
+      0
+    ],
+    "categoria_declarada": "",
+    "estado": "Atendido",
+    "kmp_us": 223.6,
+    "boyer_moore_us": 66.5,
+    "fecha": "2026-07-23 21:56",
+    "accion_tomada": "Tutoría Académica Prioritaria",
+    "gestionado_por": "Coord. Fernanda Vásquez",
+    "notas_gestion": "El estudiante no entiende"
+  },
+  {
+    "id": "EPN-2026-9953",
+    "codigo": "EPN-2026-9953",
+    "estudiante": "Anónimo-9953",
+    "mensaje": "voy a retirarme,Intención de Abandono,Alto,Canalizar con la unidad de retención estudiantil.",
+    "patron": "voy a retirarme",
+    "categoria": "Intención de Abandono",
+    "alerta": "Alto",
+    "nivel": "Alto",
+    "sugerencia": "Canalizar con la unidad de retención estudiantil.",
+    "posiciones": [
+      0
+    ],
+    "categoria_declarada": "",
+    "estado": "Atendido",
+    "kmp_us": 231.4,
+    "boyer_moore_us": 66.0,
+    "fecha": "2026-07-23 21:56",
+    "accion_tomada": "Protocolo de Acompañamiento Integral EPN",
+    "gestionado_por": "Coord. Fernanda Vásquez",
+    "notas_gestion": "Se va a retirar"
+  },
+  {
+    "id": "EPN-2026-9954",
+    "codigo": "EPN-2026-9954",
+    "estudiante": "Anónimo-9954",
+    "mensaje": "quiero abandonar la carrera,Intención de Abandono,Alto,Entrevista prioritaria con bienestar estudiantil.",
+    "patron": "quiero abandonar la carrera",
+    "categoria": "Intención de Abandono",
+    "alerta": "Alto",
+    "nivel": "Alto",
+    "sugerencia": "Entrevista prioritaria con bienestar estudiantil.",
+    "posiciones": [
+      0
+    ],
+    "categoria_declarada": "",
+    "estado": "Pendiente",
+    "kmp_us": 259.4,
+    "boyer_moore_us": 72.5,
+    "fecha": "2026-07-23 21:56"
+  },
+  {
+    "id": "EPN-2026-9955",
+    "codigo": "EPN-2026-9955",
+    "estudiante": "Anónimo-9955",
+    "mensaje": "ya no quiero seguir,Intención de Abandono,Alto,Acompañamiento psicopedagógico inmediato.",
+    "patron": "ya no quiero seguir",
+    "categoria": "Intención de Abandono",
+    "alerta": "Alto",
+    "nivel": "Alto",
+    "sugerencia": "Acompañamiento psicopedagógico inmediato.",
+    "posiciones": [
+      0
+    ],
+    "categoria_declarada": "",
+    "estado": "Pendiente",
+    "kmp_us": 221.6,
+    "boyer_moore_us": 60.1,
+    "fecha": "2026-07-23 21:56"
+  },
+  {
+    "id": "EPN-2026-9956",
+    "codigo": "EPN-2026-9956",
+    "estudiante": "Anónimo-9956",
+    "mensaje": "ya no tengo motivación,Desmotivación,Medio,Sesión de orientación vocacional.",
+    "patron": "ya no tengo motivación",
+    "categoria": "Desmotivación",
+    "alerta": "Medio",
+    "nivel": "Medio",
+    "sugerencia": "Sesión de orientación vocacional.",
+    "posiciones": [
+      0
+    ],
+    "categoria_declarada": "",
+    "estado": "Pendiente",
+    "kmp_us": 200.2,
+    "boyer_moore_us": 59.2,
+    "fecha": "2026-07-23 21:56"
+  },
+  {
+    "id": "EPN-2026-9957",
+    "codigo": "EPN-2026-9957",
+    "estudiante": "Anónimo-9957",
+    "mensaje": "no me siento capaz,Desmotivación,Medio,Apoyo en técnicas de estudio.",
+    "patron": "no me siento capaz",
+    "categoria": "Desmotivación",
+    "alerta": "Medio",
+    "nivel": "Medio",
+    "sugerencia": "Apoyo en técnicas de estudio.",
+    "posiciones": [
+      0
+    ],
+    "categoria_declarada": "",
+    "estado": "Pendiente",
+    "kmp_us": 179.0,
+    "boyer_moore_us": 56.1,
+    "fecha": "2026-07-23 21:56"
+  },
+  {
+    "id": "EPN-2026-9958",
+    "codigo": "EPN-2026-9958",
+    "estudiante": "Anónimo-9958",
+    "mensaje": "no puedo más con la carrera,Desmotivación,Alto,Evaluación de carga académica.",
+    "patron": "no puedo más con la carrera",
+    "categoria": "Desmotivación",
+    "alerta": "Alto",
+    "nivel": "Alto",
+    "sugerencia": "Evaluación de carga académica.",
+    "posiciones": [
+      0
+    ],
+    "categoria_declarada": "",
+    "estado": "Pendiente",
+    "kmp_us": 197.1,
+    "boyer_moore_us": 59.8,
+    "fecha": "2026-07-23 21:56"
+  },
+  {
+    "id": "EPN-2026-9959",
+    "codigo": "EPN-2026-9959",
+    "estudiante": "Anónimo-9959",
+    "mensaje": "necesito tutoría,Solicitud de Ayuda,Medio,Asignar tutor docente.",
+    "patron": "necesito tutoría",
+    "categoria": "Solicitud de Ayuda",
+    "alerta": "Medio",
+    "nivel": "Medio",
+    "sugerencia": "Asignar tutor docente.",
+    "posiciones": [
+      0
+    ],
+    "categoria_declarada": "",
+    "estado": "Pendiente",
+    "kmp_us": 174.3,
+    "boyer_moore_us": 56.3,
+    "fecha": "2026-07-23 21:56"
+  },
+  {
+    "id": "EPN-2026-9960",
+    "codigo": "EPN-2026-9960",
+    "estudiante": "Anónimo-9960",
+    "mensaje": "necesito ayuda,Solicitud de Ayuda,Medio,Contactar al estudiante por correo institucional.",
+    "patron": "necesito ayuda",
+    "categoria": "Solicitud de Ayuda",
+    "alerta": "Medio",
+    "nivel": "Medio",
+    "sugerencia": "Contactar al estudiante por correo institucional.",
+    "posiciones": [
+      0
+    ],
+    "categoria_declarada": "",
+    "estado": "Pendiente",
+    "kmp_us": 229.2,
+    "boyer_moore_us": 65.8,
+    "fecha": "2026-07-23 21:56"
+  },
+  {
+    "id": "EPN-2026-9961",
+    "codigo": "EPN-2026-9961",
+    "estudiante": "Anónimo-9961",
+    "mensaje": "no sé a quién acudir,Solicitud de Ayuda,Medio,Enviar guía de servicios universitarios.",
+    "patron": "no sé a quién acudir",
+    "categoria": "Solicitud de Ayuda",
+    "alerta": "Medio",
+    "nivel": "Medio",
+    "sugerencia": "Enviar guía de servicios universitarios.",
+    "posiciones": [
+      0
+    ],
+    "categoria_declarada": "",
+    "estado": "Pendiente",
+    "kmp_us": 218.9,
+    "boyer_moore_us": 63.0,
+    "fecha": "2026-07-23 21:56"
+  },
+  {
+    "id": "EPN-2026-9962",
+    "codigo": "EPN-2026-9962",
+    "estudiante": "Anónimo-9962",
+    "mensaje": "estoy muy estresado,Estrés Académico,Medio,Taller de manejo del estrés.",
+    "patron": "estoy muy estresado",
+    "categoria": "Estrés Académico",
+    "alerta": "Medio",
+    "nivel": "Medio",
+    "sugerencia": "Taller de manejo del estrés.",
+    "posiciones": [
+      0
+    ],
+    "categoria_declarada": "",
+    "estado": "Pendiente",
+    "kmp_us": 185.6,
+    "boyer_moore_us": 57.4,
+    "fecha": "2026-07-23 21:56"
+  },
+  {
+    "id": "EPN-2026-9963",
+    "codigo": "EPN-2026-9963",
+    "estudiante": "Anónimo-9963",
+    "mensaje": "tengo demasiadas tareas,Estrés Académico,Bajo,Sugerir herramientas de gestión del tiempo.",
+    "patron": "tengo demasiadas tareas",
+    "categoria": "Estrés Académico",
+    "alerta": "Bajo",
+    "nivel": "Bajo",
+    "sugerencia": "Sugerir herramientas de gestión del tiempo.",
+    "posiciones": [
+      0
+    ],
+    "categoria_declarada": "",
+    "estado": "Pendiente",
+    "kmp_us": 231.5,
+    "boyer_moore_us": 66.4,
+    "fecha": "2026-07-23 21:56"
+  },
+  {
+    "id": "EPN-2026-9964",
+    "codigo": "EPN-2026-9964",
+    "estudiante": "Anónimo-9964",
+    "mensaje": "no puedo dormir por estudiar,Estrés Académico,Alto,Derivar al centro de salud y bienestar.",
+    "patron": "no puedo dormir por estudiar",
+    "categoria": "Estrés Académico",
+    "alerta": "Alto",
+    "nivel": "Alto",
+    "sugerencia": "Derivar al centro de salud y bienestar.",
+    "posiciones": [
+      0
+    ],
+    "categoria_declarada": "",
+    "estado": "Pendiente",
+    "kmp_us": 241.3,
+    "boyer_moore_us": 69.6,
+    "fecha": "2026-07-23 21:56"
+  },
+  {
+    "id": "EPN-2026-9965",
+    "codigo": "EPN-2026-9965",
+    "estudiante": "Anónimo-9965",
+    "mensaje": "me cuesta adaptarme,Problemas de Adaptación,Medio,Invitar a actividades de integración.",
+    "patron": "me cuesta adaptarme",
+    "categoria": "Problemas de Adaptación",
+    "alerta": "Medio",
+    "nivel": "Medio",
+    "sugerencia": "Invitar a actividades de integración.",
+    "posiciones": [
+      0
+    ],
+    "categoria_declarada": "",
+    "estado": "Pendiente",
+    "kmp_us": 220.0,
+    "boyer_moore_us": 62.9,
+    "fecha": "2026-07-23 21:56"
+  },
+  {
+    "id": "EPN-2026-9966",
+    "codigo": "EPN-2026-9966",
+    "estudiante": "Anónimo-9966",
+    "mensaje": "me siento solo en la universidad,Problemas de Adaptación,Medio,Incluir en grupos de pares tutores.",
+    "patron": "me siento solo en la universidad",
+    "categoria": "Problemas de Adaptación",
+    "alerta": "Medio",
+    "nivel": "Medio",
+    "sugerencia": "Incluir en grupos de pares tutores.",
+    "posiciones": [
+      0
+    ],
+    "categoria_declarada": "",
+    "estado": "Pendiente",
+    "kmp_us": 242.2,
+    "boyer_moore_us": 65.4,
+    "fecha": "2026-07-23 21:56"
+  },
+  {
+    "id": "EPN-2026-9967",
+    "codigo": "EPN-2026-9967",
+    "estudiante": "Anónimo-9967",
+    "mensaje": "no tengo internet,Brecha Digital,Alto,Gestionar préstamo de conectividad.",
+    "patron": "no tengo internet",
+    "categoria": "Brecha Digital",
+    "alerta": "Alto",
+    "nivel": "Alto",
+    "sugerencia": "Gestionar préstamo de conectividad.",
+    "posiciones": [
+      0
+    ],
+    "categoria_declarada": "",
+    "estado": "Pendiente",
+    "kmp_us": 190.5,
+    "boyer_moore_us": 56.9,
+    "fecha": "2026-07-23 21:56"
+  },
+  {
+    "id": "EPN-2026-9968",
+    "codigo": "EPN-2026-9968",
+    "estudiante": "Anónimo-9968",
+    "mensaje": "no tengo computadora,Brecha Digital,Alto,Dar acceso a laboratorios institucionales.",
+    "patron": "no tengo computadora",
+    "categoria": "Brecha Digital",
+    "alerta": "Alto",
+    "nivel": "Alto",
+    "sugerencia": "Dar acceso a laboratorios institucionales.",
+    "posiciones": [
+      0
+    ],
+    "categoria_declarada": "",
+    "estado": "Pendiente",
+    "kmp_us": 213.1,
+    "boyer_moore_us": 62.1,
+    "fecha": "2026-07-23 21:56"
+  },
+  {
+    "id": "EPN-2026-9969",
+    "codigo": "EPN-2026-9969",
+    "estudiante": "Anónimo-9969",
+    "mensaje": "me siento excluido,Convivencia e Inclusión,Alto,Intervención en el ambiente de aula.",
+    "patron": "me siento excluido",
+    "categoria": "Convivencia e Inclusión",
+    "alerta": "Alto",
+    "nivel": "Alto",
+    "sugerencia": "Intervención en el ambiente de aula.",
+    "posiciones": [
+      0
+    ],
+    "categoria_declarada": "",
+    "estado": "Pendiente",
+    "kmp_us": 213.7,
+    "boyer_moore_us": 60.6,
+    "fecha": "2026-07-23 21:56"
+  },
+  {
+    "id": "EPN-2026-9970",
+    "codigo": "EPN-2026-9970",
+    "estudiante": "Anónimo-9970",
+    "mensaje": "presionado,Desmotivación,Medio,Derivar a tutoría.",
+    "patron": "presionado",
+    "categoria": "Desmotivación",
+    "alerta": "Medio",
+    "nivel": "Medio",
+    "sugerencia": "Derivar a tutoría.",
+    "posiciones": [
+      0
+    ],
+    "categoria_declarada": "",
+    "estado": "Pendiente",
+    "kmp_us": 141.5,
+    "boyer_moore_us": 49.4,
+    "fecha": "2026-07-23 21:56"
   }
 ]

@@ -1,30 +1,47 @@
 # ============================================================================
-# MÓDULO PRINCIPAL DE LA APLICACIÓN (APP.PY)
+# CONTROLADOR PRINCIPAL DE LA APLICACIÓN (APP.PY)
+# Sistema de Detección Temprana y Analítica de Bienestar — EPN
+#
+# Ejecución:  python app.py
 # ============================================================================
 
+import os
+import json
+import time
 import tkinter as tk
+
 from config import (
-    FONDO, TITULO_SISTEMA,
-    VENTANA_ANCHO, VENTANA_ALTO,
+    FONDO, TITULO_SISTEMA, VENTANA_ANCHO, VENTANA_ALTO,
     VENTANA_MIN_ANCHO, VENTANA_MIN_ALTO
 )
+from usuario import Usuario
+from kmp import KMP
+from boyer_moore import BoyerMoore
+from data_manager import normalizar_texto, cargar_patrones
 
-# Importación de las pantallas y clases del sistema
 from pantalla_login import PantallaLogin
 from panel_estudiante import PanelEstudiante
-from dashboard_coordinador import DashboardCoordinador
-from usuario import Usuario
-from data_manager import cargar_patrones
-from benchmarking import ejecutar_benchmark
+from dashboard_coordinador import (
+    DashboardCoordinador, cargar_casos_de_disco, guardar_casos_en_disco
+)
+
+ARCHIVO_PATRONES = "patrones.csv"
+
+# Prioridad usada para decidir cuál alerta se reporta cuando un mensaje
+# activa más de un patrón simultáneamente.
+PRIORIDAD_ALERTA = {"Alto": 3, "Crítico": 3, "Medio": 2, "Bajo": 1}
 
 
-# ============================================================================
-# CLASE PRINCIPAL DEL SISTEMA
-# ============================================================================
 class AppBienestarEPN(tk.Tk):
     """
-    Controlador central de la aplicación. Administra la ventana raíz (tk.Tk),
-    la sesión del usuario actual, el estado global de alertas y la navegación de vistas.
+    Controlador principal del sistema.
+
+    Responsabilidades:
+      - Navegación entre las vistas (login, estudiante, coordinador).
+      - Gestión de la sesión activa y de la base de usuarios.
+      - Caché del catálogo de patrones compartido con el módulo CRUD.
+      - Ejecución comparativa de KMP y Boyer-Moore sobre cada mensaje.
+      - Persistencia de los casos procesados.
     """
 
     def __init__(self):
@@ -35,131 +52,212 @@ class AppBienestarEPN(tk.Tk):
         self.minsize(VENTANA_MIN_ANCHO, VENTANA_MIN_ALTO)
         self.configure(bg=FONDO)
 
-        # ---------------------------------------------------------------------
-        # 1. ESTADO GLOBAL Y BASE DE DATOS EN MEMORIA
-        # ---------------------------------------------------------------------
+        # --------------------------------------------------------------------
+        # 1. ESTADO GLOBAL DE LA APLICACIÓN
+        # --------------------------------------------------------------------
         self.usuario_actual = None
-        self.patrones_cache = cargar_patrones()
+        self.base_usuarios = self._crear_base_usuarios()
+        self.patrones_cache = self._cargar_catalogo_patrones()
+        self.datos_alertas = cargar_casos_de_disco()
+        self._contador_casos = self._calcular_contador_inicial()
 
-        # Base de usuarios institucionales de prueba con credenciales seguras (SHA-256)
-        self.base_usuarios = {
-            "fernanda.vasquez@epn.edu.ec": Usuario(
-                username="fernanda.vasquez@epn.edu.ec",
-                password="admin123",  # Se hashea automáticamente con SHA-256
-                nombre_completo="Fernanda Vásquez",
-                rol="Coordinador de Bienestar"
-            ),
-            "estudiante@epn.edu.ec": Usuario(
-                username="estudiante@epn.edu.ec",
-                password="user123",
-                nombre_completo="Andy Cabrera",
-                rol="Estudiante"
-            )
-        }
+        # --------------------------------------------------------------------
+        # 2. CONTENEDOR DE VISTAS
+        # --------------------------------------------------------------------
+        contenedor = tk.Frame(self, bg=FONDO)
+        contenedor.pack(fill=tk.BOTH, expand=True)
+        contenedor.grid_rowconfigure(0, weight=1)
+        contenedor.grid_columnconfigure(0, weight=1)
 
-        # Simulación inicial de alertas registradas en el sistema (con métricas de benchmark incluidas)
-        self.datos_alertas = [
-            {
-                "codigo": "EPN-4817",
-                "estudiante": "García Morales, A.",
-                "mensaje": "Me siento muy abrumado, la carga de algoritmos es inmensa y me da miedo perder el semestre",
-                "patron": "abrumado",
-                "categoria": "Riesgo Académico",
-                "alerta": "Alto",
-                "estado": "Pendiente",
-                "kmp_us": 145.2,
-                "boyer_moore_us": 42.1
-            },
-            {
-                "codigo": "EPN-9921",
-                "estudiante": "Pérez Gómez, J.",
-                "mensaje": "No puedo dormir bien y tengo ataques de ansiedad por los proyectos finales",
-                "patron": "ansiedad",
-                "categoria": "Salud Mental",
-                "alerta": "Medio",
-                "estado": "En Revisión",
-                "kmp_us": 132.8,
-                "boyer_moore_us": 38.4
-            }
-        ]
+        self.pantallas = {}
+        for ClaseVista in (PantallaLogin, PanelEstudiante, DashboardCoordinador):
+            vista = ClaseVista(contenedor, self)
+            self.pantallas[ClaseVista.__name__] = vista
+            vista.grid(row=0, column=0, sticky="nsew")
 
-        # ---------------------------------------------------------------------
-        # 2. CONTENEDOR DE VISTAS (LAYOUT DE PANTALLAS MÚLTIPLES)
-        # ---------------------------------------------------------------------
-        container = tk.Frame(self, bg=FONDO)
-        container.pack(fill=tk.BOTH, expand=True)
-        container.grid_rowconfigure(0, weight=1)
-        container.grid_columnconfigure(0, weight=1)
-
-        self.frames = {}
-
-        # Instanciar y registrar las tres vistas principales del proyecto
-        for F in (PantallaLogin, PanelEstudiante, DashboardCoordinador):
-            nombre_clase = F.__name__
-            frame = F(parent=container, controller=self)
-            self.frames[nombre_clase] = frame
-            frame.grid(row=0, column=0, sticky="nsew")
-
-        # Iniciar mostrando la pantalla de inicio de sesión
         self.mostrar_pantalla("PantallaLogin")
 
-    # -------------------------------------------------------------------------
-    # MÉTODOS DE CONTROL Y NAVEGACIÓN
-    # -------------------------------------------------------------------------
+    # ========================================================================
+    # INICIALIZACIÓN DE DATOS
+    # ========================================================================
+    def _crear_base_usuarios(self):
+        """Base de usuarios de demostración con contraseñas cifradas en SHA-256."""
+        usuarios = [
+            Usuario("estudiante@epn.edu.ec", "epn2026",
+                    "Andy Cabrera Torres", "Estudiante del Campus"),
+            Usuario("edison@epn.edu.ec", "epn2026",
+                    "Edison Soto Pérez", "Estudiante del Campus"),
+            Usuario("coordinador@epn.edu.ec", "epn2026",
+                    "Coord. Fernanda Vásquez", "Coordinador de Bienestar / Tutor"),
+            Usuario("tutor@epn.edu.ec", "epn2026",
+                    "Ing. Marco Salazar", "Tutor Académico"),
+        ]
+        return {u.username: u for u in usuarios}
+
+    def _cargar_catalogo_patrones(self):
+        """
+        Carga el catálogo desde patrones.csv y normaliza las claves.
+
+        El módulo CRUD (gestion_patrones.py) trabaja con la clave 'alerta',
+        mientras que data_manager.py persiste la clave 'nivel_alerta'. Aquí se
+        mantienen ambas sincronizadas para que los dos módulos operen sobre la
+        misma información sin perder datos.
+        """
+        patrones = cargar_patrones(ARCHIVO_PATRONES)
+
+        if not patrones:
+            print(f"[AVISO] No se encontró '{ARCHIVO_PATRONES}' o está vacío. "
+                  f"El sistema arrancará sin patrones cargados.")
+
+        for p in patrones:
+            nivel = p.get("nivel_alerta") or p.get("alerta") or "Medio"
+            p["nivel_alerta"] = nivel
+            p["alerta"] = nivel
+        return patrones
+
+    def _calcular_contador_inicial(self):
+        """Continúa la numeración de casos a partir de los ya persistidos."""
+        maximo = 0
+        for caso in self.datos_alertas:
+            codigo = str(caso.get("codigo", caso.get("id", "")))
+            sufijo = codigo.split("-")[-1]
+            if sufijo.isdigit():
+                maximo = max(maximo, int(sufijo))
+        return maximo
+
+    # ========================================================================
+    # NAVEGACIÓN Y SESIÓN
+    # ========================================================================
     def mostrar_pantalla(self, nombre_pantalla):
-        """Trae al frente la vista solicitada y ejecuta su método de actualización."""
-        frame = self.frames.get(nombre_pantalla)
-        if frame:
-            if hasattr(frame, "al_mostrar_pantalla"):
-                frame.al_mostrar_pantalla()
-            frame.tkraise()
-        else:
-            print(f"Error: No se encontró la pantalla '{nombre_pantalla}'.")
+        """Trae al frente la vista solicitada y ejecuta su gancho de entrada."""
+        vista = self.pantallas.get(nombre_pantalla)
+        if vista is None:
+            print(f"[ERROR] La pantalla '{nombre_pantalla}' no está registrada.")
+            return
+
+        vista.tkraise()
+        if hasattr(vista, "al_mostrar_pantalla"):
+            vista.al_mostrar_pantalla()
 
     def cerrar_sesion(self):
-        """Limpia la sesión activa y retorna al usuario a la pantalla de login."""
+        """Cierra la sesión activa y regresa a la pantalla de acceso."""
         self.usuario_actual = None
         self.mostrar_pantalla("PantallaLogin")
 
-    def registrar_caso(self, mensaje, categoria_manual=None):
+    # ========================================================================
+    # MOTOR DE DETECCIÓN Y BENCHMARKING
+    # ========================================================================
+    def registrar_caso(self, texto_mensaje, categoria_declarada=None):
         """
-        Procesa un mensaje enviado por el estudiante, ejecuta el benchmark algorítmico
-        (KMP vs Boyer-Moore) y registra la alerta en el sistema del coordinador.
+        Analiza un mensaje con KMP y Boyer-Moore, registra el caso y devuelve
+        el reporte que consume el panel del estudiante.
+
+        :param texto_mensaje: Texto original escrito por el estudiante.
+        :param categoria_declarada: Categoría opcional elegida en los chips.
+        :return: Diccionario con el resultado de la detección y los tiempos.
         """
-        # Ejecutar benchmarking y búsqueda con KMP / Boyer-Moore
-        resultado_bench = ejecutar_benchmark(mensaje)
+        texto_normalizado = normalizar_texto(texto_mensaje)
 
-        # Determinar categoría final (prioriza la seleccionada por el estudiante si existe)
-        categoria_final = categoria_manual if categoria_manual else resultado_bench.get("categoria", "Riesgo Académico")
+        mejor = None            # patrón de mayor prioridad detectado
+        total_kmp_us = 0.0
+        total_bm_us = 0.0
 
-        # Extraer de forma segura los tiempos del benchmark para las gráficas y exportación
-        tiempos = resultado_bench.get("tiempos", {"kmp_us": 0.0, "boyer_moore_us": 0.0})
+        for patron_info in self.patrones_cache:
+            patron_normalizado = normalizar_texto(patron_info.get("patron", ""))
+            if not patron_normalizado:
+                continue
 
-        nuevo_caso = {
-            "codigo": f"EPN-{len(self.datos_alertas) + 1000}",
-            "estudiante": self.usuario_actual.nombre_completo if self.usuario_actual else "Estudiante EPN",
-            "mensaje": mensaje,
-            "patron": resultado_bench.get("patron", "Ninguno"),
-            "categoria": categoria_final,
-            "alerta": resultado_bench.get("alerta", "Bajo"),
+            # --- Medición de KMP ---
+            inicio = time.perf_counter()
+            posiciones_kmp = KMP.buscar(texto_normalizado, patron_normalizado)
+            total_kmp_us += (time.perf_counter() - inicio) * 1e6
+
+            # --- Medición de Boyer-Moore ---
+            inicio = time.perf_counter()
+            posiciones_bm = BoyerMoore.buscar(texto_normalizado, patron_normalizado)
+            total_bm_us += (time.perf_counter() - inicio) * 1e6
+
+            # Verificación cruzada: ambos algoritmos deben coincidir
+            if posiciones_kmp != posiciones_bm:
+                print(f"[ALERTA DE CONSISTENCIA] Discrepancia en el patrón "
+                      f"'{patron_normalizado}': KMP={posiciones_kmp} BM={posiciones_bm}")
+
+            if not posiciones_kmp:
+                continue
+
+            nivel = patron_info.get("nivel_alerta", patron_info.get("alerta", "Medio"))
+            candidato = {
+                "patron": patron_info.get("patron", ""),
+                "categoria": patron_info.get("categoria", "General"),
+                "alerta": nivel,
+                "sugerencia": patron_info.get("sugerencia", "Derivar a tutoría."),
+                "posiciones": posiciones_kmp,
+                "prioridad": PRIORIDAD_ALERTA.get(nivel, 1),
+            }
+
+            # Se conserva el patrón de mayor nivel de alerta; ante empate,
+            # el que aparece primero en el mensaje.
+            if (mejor is None
+                    or candidato["prioridad"] > mejor["prioridad"]
+                    or (candidato["prioridad"] == mejor["prioridad"]
+                        and candidato["posiciones"][0] < mejor["posiciones"][0])):
+                mejor = candidato
+
+        # --------------------------------------------------------------------
+        # Construcción del caso
+        # --------------------------------------------------------------------
+        self._contador_casos += 1
+        codigo = f"EPN-2026-{self._contador_casos:04d}"
+
+        kmp_us = round(total_kmp_us, 2)
+        bm_us = round(total_bm_us, 2)
+
+        if abs(kmp_us - bm_us) < 0.01:
+            ganador = "Empate técnico"
+        else:
+            ganador = "KMP" if kmp_us < bm_us else "Boyer-Moore"
+
+        caso = {
+            "id": codigo,
+            "codigo": codigo,
+            "estudiante": f"Anónimo-{self._contador_casos:04d}",
+            "mensaje": texto_mensaje.strip(),
+            "patron": mejor["patron"] if mejor else "",
+            "categoria": mejor["categoria"] if mejor else (categoria_declarada or "Sin clasificar"),
+            "alerta": mejor["alerta"] if mejor else "Bajo",
+            "nivel": mejor["alerta"] if mejor else "Bajo",
+            "sugerencia": mejor["sugerencia"] if mejor else "Revisión manual del mensaje.",
+            "posiciones": mejor["posiciones"] if mejor else [],
+            "categoria_declarada": categoria_declarada or "",
             "estado": "Pendiente",
-            "kmp_us": tiempos.get("kmp_us", 0.0),
-            "boyer_moore_us": tiempos.get("boyer_moore_us", 0.0)
+            "kmp_us": kmp_us,
+            "boyer_moore_us": bm_us,
+            "fecha": time.strftime("%Y-%m-%d %H:%M"),
         }
 
-        # Agregar a la lista global de alertas
-        self.datos_alertas.append(nuevo_caso)
+        self.datos_alertas.append(caso)
+        guardar_casos_en_disco(self.datos_alertas)
 
-        # Retorna el diccionario completo con analítica y tiempos
+        # Refresco del tablero si ya fue instanciado
+        dashboard = self.pantallas.get("DashboardCoordinador")
+        if dashboard is not None and hasattr(dashboard, "actualizar_tabla"):
+            try:
+                dashboard.actualizar_tabla()
+                dashboard.actualizar_kpis()
+                dashboard.componente_benchmark.actualizar_banner()
+            except Exception as e:
+                print(f"[AVISO] No se pudo refrescar el tablero: {e}")
+
         return {
-            "codigo": nuevo_caso["codigo"],
-            "detectado": resultado_bench.get("detectado", False),
-            "patron": nuevo_caso["patron"],
-            "categoria": nuevo_caso["categoria"],
-            "alerta": nuevo_caso["alerta"],
-            "sugerencia": resultado_bench.get("sugerencia", "Sin acción requerida."),
-            "ganador": resultado_bench.get("ganador", "KMP"),
-            "tiempos": tiempos
+            "codigo": codigo,
+            "detectado": mejor is not None,
+            "patron": caso["patron"],
+            "categoria": caso["categoria"],
+            "alerta": caso["alerta"],
+            "sugerencia": caso["sugerencia"],
+            "posiciones": caso["posiciones"],
+            "tiempos": {"kmp_us": kmp_us, "boyer_moore_us": bm_us},
+            "ganador": ganador,
         }
 
 
